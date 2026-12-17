@@ -62,8 +62,35 @@
             "GridConsumptionToday": {
                 "name": "Grid Consumption Today"
             },
+            "GridConsumptionTotal": {
+                "name": "Grid Consumption Total"
+            },
             "GridFeedInToday": {
                 "name": "Grid Feed-in Today"
+            },
+            "GridFeedInTotal": {
+                "name": "Grid Feed-in Total"
+            },
+            "MeterPower": {
+                "name": "Meter Power"
+            },
+            "PVEnergyToday": {
+                "name": "PV Energy Today"
+            },
+            "PVEnergyTotal": {
+                "name": "PV Energy Total"
+            },
+            "LoadEnergyToday": {
+                "name": "Load Energy Today"
+            },
+            "LoadEnergyTotal": {
+                "name": "Load Energy Total"
+            },
+            "BatteryChargeTotal": {
+                "name": "Battery Charged Total"
+            },
+            "BatteryDischargeTotal": {
+                "name": "Battery Discharged Total"
             },
             "GridFrequency": {
                 "name": "Grid Frequency"
