@@ -48,7 +48,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="SUM_ENERGY",
         key="totalPower",
-        translation_key="totalPower",
+        translation_key="totalpower",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -58,7 +58,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="DAY_ENERGY",
         key="todayPower",
-        translation_key="todayPower",
+        translation_key="todaypower",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL,
@@ -68,7 +68,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="OUTPUT_POWER",
         key="acPower",
-        translation_key="acPower",
+        translation_key="acpower",
         raw_format=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -78,7 +78,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="PV1_VOL",
         key="PV1voltage",
-        translation_key="PV1voltage",
+        translation_key="pv1voltage",
         raw_format=True,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -88,7 +88,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="PV2_VOL",
         key="PV2voltage",
-        translation_key="PV2voltage",
+        translation_key="pv2voltage",
         raw_format=True,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -98,7 +98,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="PV1_CUR",
         key="PV1current",
-        translation_key="PV1current",
+        translation_key="pv1current",
         raw_format=True,
         device_class=SensorDeviceClass.CURRENT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -108,7 +108,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="PV2_CUR",
         key="PV2current",
-        translation_key="PV2current",
+        translation_key="pv2current",
         raw_format=True,
         device_class=SensorDeviceClass.CURRENT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -118,7 +118,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="PV1_POWER",
         key="PV1power",
-        translation_key="PV1power",
+        translation_key="pv1power",
         raw_format=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -128,7 +128,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="PV2_POWER",
         key="PV2power",
-        translation_key="PV2power",
+        translation_key="pv2power",
         raw_format=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -138,7 +138,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="R_VOL",
         key="Rvoltage",
-        translation_key="Rvoltage",
+        translation_key="rvoltage",
         raw_format=True,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -148,7 +148,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="S_VOL",
         key="Svoltage",
-        translation_key="Svoltage",
+        translation_key="svoltage",
         raw_format=True,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -158,7 +158,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="T_VOL",
         key="Tvoltage",
-        translation_key="Tvoltage",
+        translation_key="tvoltage",
         raw_format=True,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -168,7 +168,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="R_CUR",
         key="Rcurrent",
-        translation_key="Rcurrent",
+        translation_key="rcurrent",
         raw_format=True,
         device_class=SensorDeviceClass.CURRENT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -178,7 +178,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="S_CUR",
         key="Scurrent",
-        translation_key="Scurrent",
+        translation_key="scurrent",
         raw_format=True,
         device_class=SensorDeviceClass.CURRENT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -188,7 +188,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="T_CUR",
         key="Tcurrent",
-        translation_key="Tcurrent",
+        translation_key="tcurrent",
         raw_format=True,
         device_class=SensorDeviceClass.CURRENT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -198,7 +198,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="R_FRE",
         key="Rfrequency",
-        translation_key="Rfrequency",
+        translation_key="rfrequency",
         raw_format=True,
         device_class=SensorDeviceClass.FREQUENCY,
         state_class=SensorStateClass.MEASUREMENT,
@@ -208,7 +208,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="S_FRE",
         key="Sfrequency",
-        translation_key="Sfrequency",
+        translation_key="sfrequency",
         raw_format=True,
         device_class=SensorDeviceClass.FREQUENCY,
         state_class=SensorStateClass.MEASUREMENT,
@@ -218,7 +218,7 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="T_FRE",
         key="Tfrequency",
-        translation_key="Tfrequency",
+        translation_key="tfrequency",
         raw_format=True,
         device_class=SensorDeviceClass.FREQUENCY,
         state_class=SensorStateClass.MEASUREMENT,
@@ -231,7 +231,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="ENERGY_TOTAL",
         key="ENERGY_TOTAL",
-        translation_key="ENERGY_TOTAL",
+        translation_key="energy_total",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -241,7 +241,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="ENERGY_DAY",
         key="ENERGY_TODAY",
-        translation_key="ENERGY_TODAY",
+        translation_key="energy_today",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL,
@@ -251,7 +251,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="POWER_LOAD",
         key="Load",
-        translation_key="LOAD",
+        translation_key="load",
         raw_format=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -261,7 +261,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="PV_POWER_TOTAL",
         key="PV",
-        translation_key="PV",
+        translation_key="pv",
         raw_format=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -271,7 +271,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="BATTERY1_POWER",
         key="BAT",
-        translation_key="BAT",
+        translation_key="bat",
         raw_format=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -281,7 +281,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="GRID_POWER",
         key="GRID",
-        translation_key="GRID",
+        translation_key="grid",
         raw_format=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -291,7 +291,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="BATTERY1_CAPACITY",
         key="CAPACITY_CHARGE",
-        translation_key="CAPACITY_CHARGE",
+        translation_key="capacity_charge",
         raw_format=True,
         device_class=SensorDeviceClass.BATTERY,
         state_class=SensorStateClass.MEASUREMENT,
@@ -301,7 +301,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="BATTERY1_VOL",
         key="BatteryVoltage",
-        translation_key="BatteryVoltage",
+        translation_key="batteryvoltage",
         raw_format=True,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -311,7 +311,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="BATTERY1_CUR",
         key="BatteryCurrent",
-        translation_key="BatteryCurrent",
+        translation_key="batterycurrent",
         raw_format=True,
         device_class=SensorDeviceClass.CURRENT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -321,7 +321,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="BATTERY1_TEMP",
         key="BatteryTemperature",
-        translation_key="BatteryTemperature",
+        translation_key="batterytemperature",
         raw_format=True,
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -331,7 +331,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="BATTERY1_CHARGE_ENERGY_DAY",
         key="BatteryChargeToday",
-        translation_key="BatteryChargeToday",
+        translation_key="batterychargetoday",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL,
@@ -341,7 +341,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="BATTERY1_DISCHARGE_ENERGY_DAY",
         key="BatteryDischargeToday",
-        translation_key="BatteryDischargeToday",
+        translation_key="batterydischargetoday",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL,
@@ -351,7 +351,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="GRID_VOL",
         key="GridVoltage",
-        translation_key="GridVoltage",
+        translation_key="gridvoltage",
         raw_format=True,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -361,7 +361,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="GRID_FRE",
         key="GridFrequency",
-        translation_key="GridFrequency",
+        translation_key="gridfrequency",
         raw_format=True,
         device_class=SensorDeviceClass.FREQUENCY,
         state_class=SensorStateClass.MEASUREMENT,
@@ -371,7 +371,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="METER_FEEDIN_DAY",
         key="GridFeedInToday",
-        translation_key="GridFeedInToday",
+        translation_key="gridfeedintoday",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL,
@@ -381,7 +381,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="METER_CONSUM_DAY",
         key="GridConsumptionToday",
-        translation_key="GridConsumptionToday",
+        translation_key="gridconsumptiontoday",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL,
@@ -393,7 +393,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="Meter1_Power",
         key="MeterPower",
-        translation_key="MeterPower",
+        translation_key="meterpower",
         raw_format=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -403,7 +403,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="METER_CONSUM_TOTAL",
         key="GridConsumptionTotal",
-        translation_key="GridConsumptionTotal",
+        translation_key="gridconsumptiontotal",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -413,7 +413,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="METER_FEEDIN_TOTAL",
         key="GridFeedInTotal",
-        translation_key="GridFeedInTotal",
+        translation_key="gridfeedintotal",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -423,7 +423,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="PV_ENERGY_DAY",
         key="PVEnergyToday",
-        translation_key="PVEnergyToday",
+        translation_key="pvenergytoday",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL,
@@ -433,7 +433,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="PV_ENERGY_TOTAL",
         key="PVEnergyTotal",
-        translation_key="PVEnergyTotal",
+        translation_key="pvenergytotal",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -443,7 +443,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="ENERGY_DAY_LOAD",
         key="LoadEnergyToday",
-        translation_key="LoadEnergyToday",
+        translation_key="loadenergytoday",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL,
@@ -453,7 +453,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="ENERGY_TOTAL_LOAD",
         key="LoadEnergyTotal",
-        translation_key="LoadEnergyTotal",
+        translation_key="loadenergytotal",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -463,7 +463,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="BATTERY1_CHARGE_ENERGY_TOTAL",
         key="BatteryChargeTotal",
-        translation_key="BatteryChargeTotal",
+        translation_key="batterychargetotal",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -473,7 +473,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="BATTERY1_DISCHARGE_ENERGY_TOTAL",
         key="BatteryDischargeTotal",
-        translation_key="BatteryDischargeTotal",
+        translation_key="batterydischargetotal",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -483,7 +483,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="EPS_POWER",
         key="EPSPower",
-        translation_key="EPSPower",
+        translation_key="epspower",
         raw_format=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -493,7 +493,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="EPS_ENERGY_DAY",
         key="EPSEnergyToday",
-        translation_key="EPSEnergyToday",
+        translation_key="epsenergytoday",
         raw_format=True,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL,
@@ -503,7 +503,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="INV_TEMPERATURE",
         key="InverterTemperature",
-        translation_key="InverterTemperature",
+        translation_key="invertertemperature",
         raw_format=True,
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -514,7 +514,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="Inverter_State",
         key="InverterState",
-        translation_key="InverterState",
+        translation_key="inverterstate",
         raw_format=True,
         daily_reset=False,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -522,7 +522,7 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
     RenacSensorEntityDescription(
         internal_key="INV_FAULT_MESSAGE",
         key="FaultMessage",
-        translation_key="FaultMessage",
+        translation_key="faultmessage",
         raw_format=True,
         daily_reset=False,
         entity_category=EntityCategory.DIAGNOSTIC,

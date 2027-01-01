@@ -101,7 +101,36 @@ def test_manifest_name_and_version():
 def test_manifest_codeowners():
     codeowners = _manifest()["codeowners"]
     assert isinstance(codeowners, list) and codeowners
-    assert all(isinstance(owner, str) and owner for owner in codeowners)
+    for owner in codeowners:
+        assert re.match(r"^@[A-Za-z0-9-]+$", owner), f"Invalid codeowner {owner}"
+
+
+def test_manifest_issue_tracker():
+    issue_tracker = _manifest()["issue_tracker"]
+    assert issue_tracker.startswith("https://")
+
+
+def test_manifest_no_core_requirements():
+    requirements = _manifest()["requirements"]
+    for core_package in ("aiohttp", "requests", "homeassistant", "voluptuous"):
+        assert core_package not in requirements
+
+
+def test_manifest_recorder_dependency():
+    manifest = _manifest()
+    declared = set(manifest.get("dependencies", [])) | set(
+        manifest.get("after_dependencies", [])
+    )
+    assert "recorder" in declared
+
+
+def test_translation_keys_are_valid():
+    pattern = re.compile(r"^[a-z0-9-_]+$")
+    for path in (COMPONENT_DIR / "strings.json", COMPONENT_DIR / "translations" / "en.json"):
+        data = _load_json(path)
+        for domain, keys in data["entity"].items():
+            for key in keys:
+                assert pattern.match(key), f"Invalid key {key} in {path.name}/{domain}"
 
 
 def test_manifest_documentation_url():

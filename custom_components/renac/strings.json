@@ -20,162 +20,162 @@
   },
   "entity": {
     "sensor": {
-      "totalPower": {
+      "totalpower": {
         "name": "Total Generated Power"
       },
-      "todayPower": {
+      "todaypower": {
         "name": "Today's Generated Power"
       },
-      "acPower": {
+      "acpower": {
         "name": "Generated Powwer"
       },
-      "PV1voltage": {
+      "pv1voltage": {
         "name": "PV1 Voltage"
       },
-      "PV2voltage": {
+      "pv2voltage": {
         "name": "PV2 Voltage"
       },
-      "PV1current": {
+      "pv1current": {
         "name": "PV1 Current"
       },
-      "PV2current": {
+      "pv2current": {
         "name": "PV2 Current"
       },
-      "PV1power": {
+      "pv1power": {
         "name": "PV1 Power"
       },
-      "PV2power": {
+      "pv2power": {
         "name": "PV2 Power"
       },
-      "Rvoltage": {
+      "rvoltage": {
         "name": "R Voltage"
       },
-      "Svoltage": {
+      "svoltage": {
         "name": "S Voltage"
       },
-      "Tvoltage": {
+      "tvoltage": {
         "name": "T Voltage"
       },
-      "Rcurrent": {
+      "rcurrent": {
         "name": "R Current"
       },
-      "Scurrent": {
+      "scurrent": {
         "name": "S Current"
       },
-      "Tcurrent": {
+      "tcurrent": {
         "name": "T Current"
       },
-      "Rfrequency": {
+      "rfrequency": {
         "name": "R Frequency"
       },
-      "Sfrequency": {
+      "sfrequency": {
         "name": "S Frequency"
       },
-      "Tfrequency": {
+      "tfrequency": {
         "name": "T Frequency"
       },
-      "LOAD": {
+      "load": {
         "name": "Load"
       },
-      "PV": {
+      "pv": {
         "name": "PV"
       },
-      "BAT": {
+      "bat": {
         "name": "Battery"
       },
-      "GRID": {
+      "grid": {
         "name": "Grid"
       },
-      "CAPACITY_CHARGE": {
+      "capacity_charge": {
         "name": "SOC"
       },
-      "ENERGY_TODAY": {
+      "energy_today": {
         "name": "Today"
       },
-      "ENERGY_TOTAL": {
+      "energy_total": {
         "name": "Total"
       },
-      "BatteryVoltage": {
+      "batteryvoltage": {
         "name": "Battery Voltage"
       },
-      "BatteryCurrent": {
+      "batterycurrent": {
         "name": "Battery Current"
       },
-      "BatteryTemperature": {
+      "batterytemperature": {
         "name": "Battery Temperature"
       },
-      "BatteryChargeToday": {
+      "batterychargetoday": {
         "name": "Battery Charged Today"
       },
-      "BatteryDischargeToday": {
+      "batterydischargetoday": {
         "name": "Battery Discharged Today"
       },
-      "GridVoltage": {
+      "gridvoltage": {
         "name": "Grid Voltage"
       },
-      "GridFrequency": {
+      "gridfrequency": {
         "name": "Grid Frequency"
       },
-      "GridFeedInToday": {
+      "gridfeedintoday": {
         "name": "Grid Feed-in Today"
       },
-      "GridConsumptionToday": {
+      "gridconsumptiontoday": {
         "name": "Grid Consumption Today"
       },
-      "GridConsumptionTotal": {
+      "gridconsumptiontotal": {
         "name": "Grid Consumption Total"
       },
-      "GridFeedInTotal": {
+      "gridfeedintotal": {
         "name": "Grid Feed-in Total"
       },
-      "MeterPower": {
+      "meterpower": {
         "name": "Meter Power"
       },
-      "PVEnergyToday": {
+      "pvenergytoday": {
         "name": "PV Energy Today"
       },
-      "PVEnergyTotal": {
+      "pvenergytotal": {
         "name": "PV Energy Total"
       },
-      "LoadEnergyToday": {
+      "loadenergytoday": {
         "name": "Load Energy Today"
       },
-      "LoadEnergyTotal": {
+      "loadenergytotal": {
         "name": "Load Energy Total"
       },
-      "BatteryChargeTotal": {
+      "batterychargetotal": {
         "name": "Battery Charged Total"
       },
-      "BatteryDischargeTotal": {
+      "batterydischargetotal": {
         "name": "Battery Discharged Total"
       },
-      "EPSPower": {
+      "epspower": {
         "name": "Backup Power (EPS)"
       },
-      "EPSEnergyToday": {
+      "epsenergytoday": {
         "name": "Backup Energy Today (EPS)"
       },
-      "InverterTemperature": {
+      "invertertemperature": {
         "name": "Inverter Temperature"
       },
-      "InverterState": {
+      "inverterstate": {
         "name": "Inverter State"
       },
-      "FaultMessage": {
+      "faultmessage": {
         "name": "Fault Message"
       }
     },
     "binary_sensor": {
-      "MeterConnected": {
+      "meterconnected": {
         "name": "Meter Connected"
       },
-      "BMSConnected": {
+      "bmsconnected": {
         "name": "BMS Connected"
       },
-      "ChargeForbidden": {
+      "chargeforbidden": {
         "name": "Charging Forbidden"
       },
-      "DischargeForbidden": {
+      "dischargeforbidden": {
         "name": "Discharging Forbidden"
       }
     }

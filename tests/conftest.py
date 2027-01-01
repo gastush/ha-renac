@@ -15,6 +15,7 @@ def auto_enable_custom_integrations(enable_custom_integrations):
     yield
 
 
+
 SAMPLE_IM_DATA = {
     "SUM_ENERGY": 1234.5,
     "DAY_ENERGY": 12.5,

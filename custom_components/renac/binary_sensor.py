@@ -36,27 +36,27 @@ HYBRID_BINARY_SENSORS: tuple[RenacBinarySensorEntityDescription, ...] = (
     RenacBinarySensorEntityDescription(
         internal_key="Meter_Connect_State",
         key="MeterConnected",
-        translation_key="MeterConnected",
+        translation_key="meterconnected",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RenacBinarySensorEntityDescription(
         internal_key="BMS_Connect_State",
         key="BMSConnected",
-        translation_key="BMSConnected",
+        translation_key="bmsconnected",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RenacBinarySensorEntityDescription(
         internal_key="Forbid_Charge_Flag",
         key="ChargeForbidden",
-        translation_key="ChargeForbidden",
+        translation_key="chargeforbidden",
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RenacBinarySensorEntityDescription(
         internal_key="Forbid_Discharge_Flag",
         key="DischargeForbidden",
-        translation_key="DischargeForbidden",
+        translation_key="dischargeforbidden",
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
 )
