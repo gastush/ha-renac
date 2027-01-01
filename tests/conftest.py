@@ -53,25 +53,40 @@ SAMPLE_IM_DATA = {
 }
 
 
-def make_inverter_data():
+def make_inverter_data(serial="INV123", name="Roof"):
     """Return sample device metadata."""
     return RenacInverterData(
-        name="Roof",
+        name=name,
         version="1.0.0",
         fwversion="2.0.0",
         registration_time="2023-01-01 10:00:00",
-        equipment_serial="INV123",
+        equipment_serial=serial,
         model="R3-8K-DT",
     )
 
 
-def make_api(inverter_type=InverterType.ONGRID, data=None):
+def make_api(inverter_type=InverterType.ONGRID, data=None, serials=None):
     """Build a fake PyRenac client with the methods the integration uses."""
+    serials = serials or ["INV123"]
     api = MagicMock()
-    api.getSerial.return_value = "INV123"
-    api.getUniqueId.side_effect = lambda field: f"renac_{field}_INV123"
-    api.async_get_inverter_data = AsyncMock(return_value=make_inverter_data())
-    api.async_fetch_all = AsyncMock(return_value=data if data is not None else SAMPLE_IM_DATA)
+    api.getSerial.return_value = serials[0]
+    api.getUniqueId.side_effect = lambda field: f"renac_{field}_{serials[0]}"
+    api.async_get_serial_numbers = AsyncMock(return_value=list(serials))
+
+    def inverter_data(sn=None):
+        serial = sn or serials[0]
+        name = "Roof" if len(serials) == 1 else f"Roof {serial}"
+        return make_inverter_data(serial=serial, name=name)
+
+    api.async_get_inverter_data = AsyncMock(side_effect=inverter_data)
+    api.async_get_inverters = AsyncMock(
+        side_effect=lambda: {sn: inverter_data(sn) for sn in serials}
+    )
+
+    def fetch_all(context=None, sn=None):
+        return data if data is not None else SAMPLE_IM_DATA
+
+    api.async_fetch_all = AsyncMock(side_effect=fetch_all)
     api.async_login = AsyncMock(return_value=None)
     api.async_fetch = AsyncMock(return_value="R3-8K-DT")
     api.async_get_historical_data = AsyncMock(return_value=[])

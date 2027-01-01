@@ -6,7 +6,9 @@ from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pyrenac import InverterType
 
 from custom_components.renac.const import DOMAIN
 
@@ -81,6 +83,43 @@ async def test_setup_creates_hybrid_sensors_and_binary_sensors(hass: HomeAssista
         if state.entity_id.startswith("binary_sensor.roof_")
     ]
     assert len(binary_states) == 4
+
+
+async def test_setup_creates_device_per_serial(hass: HomeAssistant):
+    """Each serial number reported by the API becomes its own device."""
+    api = make_api(InverterType.ONGRID, serials=["INV123", "INV456"])
+    entry = MockConfigEntry(domain=DOMAIN, data=ENTRY_DATA)
+    entry.add_to_hass(hass)
+
+    with _patch_api(api):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    registry = dr.async_get(hass)
+    for serial in ("INV123", "INV456"):
+        device = registry.async_get_device(identifiers={(DOMAIN, serial)})
+        assert device is not None
+        assert device.serial_number == serial
+
+    sensor_ids = set(hass.states.async_entity_ids("sensor"))
+    assert any(eid.startswith("sensor.roof_inv123_") for eid in sensor_ids)
+    assert any(eid.startswith("sensor.roof_inv456_") for eid in sensor_ids)
+
+
+async def test_setup_creates_binary_sensors_for_each_hybrid_serial(hass: HomeAssistant):
+    """Each hybrid inverter gets its own binary sensors."""
+    api = make_api(InverterType.HYBRID, serials=["INV123", "INV456"])
+    entry = MockConfigEntry(domain=DOMAIN, data=ENTRY_DATA)
+    entry.add_to_hass(hass)
+
+    with _patch_api(api):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    binary_ids = hass.states.async_entity_ids("binary_sensor")
+    assert len(binary_ids) == 8
+    assert any(eid.startswith("binary_sensor.roof_inv123_") for eid in binary_ids)
+    assert any(eid.startswith("binary_sensor.roof_inv456_") for eid in binary_ids)
 
 
 async def test_sync_recorder_service(hass: HomeAssistant):

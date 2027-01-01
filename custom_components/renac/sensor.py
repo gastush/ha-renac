@@ -540,9 +540,10 @@ class RenacSensor(RenacEntity, SensorEntity):
         description: RenacSensorEntityDescription,
         api: PyRenac,
         coordinator: RenacCoordinator,
+        serial: str,
     ) -> None:
         """Initialize class."""
-        super().__init__(description.key, api, coordinator)
+        super().__init__(description.key, api, coordinator, serial)
         _LOGGER.info("Creating Sensor %s", description.key)
         self.field = description.key
         self.entity_description = description
@@ -553,7 +554,7 @@ class RenacSensor(RenacEntity, SensorEntity):
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
-        all_data = self.coordinator.data
+        all_data = (self.coordinator.data or {}).get(self.serial)
 
         if self.daily_reset:
             last_upload = self.api.fetch_field_value(all_data, "UPLOAD_TIME")
@@ -583,17 +584,17 @@ async def async_setup_entry(
     _LOGGER.info("Setup entries")
     data: RenacData = hass.data[DOMAIN][config_entry.entry_id]
 
-    if data.api.getType(data.coordinator.data) == InverterType.ONGRID:
-        _LOGGER.info("On Grid inverter entries")
-        entities = [
-            RenacSensor(description, data.api, data.coordinator)
-            for description in ONGRID_SENSORS
-        ]
-    else:
-        _LOGGER.info("Hybrid inverter entries")
-        entities = [
-            RenacSensor(description, data.api, data.coordinator)
-            for description in HYBRID_SENSORS
-        ]
+    entities = []
+    for serial, inverter_data in (data.coordinator.data or {}).items():
+        if data.api.getType(inverter_data) == InverterType.ONGRID:
+            _LOGGER.info("On Grid inverter entries for %s", serial)
+            descriptions = ONGRID_SENSORS
+        else:
+            _LOGGER.info("Hybrid inverter entries for %s", serial)
+            descriptions = HYBRID_SENSORS
+        entities.extend(
+            RenacSensor(description, data.api, data.coordinator, serial)
+            for description in descriptions
+        )
 
     async_add_entities(entities, update_before_add=True)

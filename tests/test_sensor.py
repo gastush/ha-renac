@@ -35,8 +35,8 @@ def test_sensor_description_attributes():
 
 def _make_sensor(api, description, data):
     coordinator = MagicMock(spec=RenacCoordinator)
-    coordinator.data = data
-    sensor = RenacSensor(description, api, coordinator)
+    coordinator.data = {"INV123": data}
+    sensor = RenacSensor(description, api, coordinator, "INV123")
     sensor.hass = MagicMock()
     sensor.async_write_ha_state = MagicMock()
     return sensor

@@ -9,16 +9,48 @@ from homeassistant.core import HomeAssistant
 
 from custom_components.renac.coordinator import RenacCoordinator
 
-from conftest import make_api
+from conftest import SAMPLE_IM_DATA, make_api
 
 
 async def test_coordinator_returns_im_data(hass: HomeAssistant):
-    """The coordinator polls the API and returns the 'im' section."""
+    """The coordinator polls the API and returns the 'im' section per serial."""
     api = make_api()
     coordinator = RenacCoordinator("Renac", hass, api)
     result = await coordinator._async_update_data()
-    assert result == api.async_fetch_all.return_value
-    api.async_fetch_all.assert_awaited_once_with("im")
+    assert result == {"INV123": SAMPLE_IM_DATA}
+    api.async_fetch_all.assert_awaited_once_with("im", sn="INV123")
+
+
+async def test_coordinator_fetches_all_serials(hass: HomeAssistant):
+    """The coordinator fetches data for every serial from the API."""
+    api = make_api(serials=["INV123", "INV456"])
+    coordinator = RenacCoordinator("Renac", hass, api)
+    result = await coordinator._async_update_data()
+    assert set(result) == {"INV123", "INV456"}
+    assert api.async_fetch_all.await_count == 2
+    assert {call.kwargs["sn"] for call in api.async_fetch_all.await_args_list} == {
+        "INV123",
+        "INV456",
+    }
+
+
+async def test_coordinator_falls_back_to_instance_serial(hass: HomeAssistant):
+    """When the inverter list is empty, the instance serial is used."""
+    api = make_api()
+    api.async_get_inverters = AsyncMock(return_value={})
+    coordinator = RenacCoordinator("Renac", hass, api)
+    result = await coordinator._async_update_data()
+    assert set(result) == {"INV123"}
+
+
+async def test_coordinator_keeps_more_than_ten_inverters(hass: HomeAssistant):
+    """All inverters from async_get_inverters are kept, even more than 10."""
+    serials = [f"INV{n:03d}" for n in range(1, 13)]
+    api = make_api(serials=serials)
+    coordinator = RenacCoordinator("Renac", hass, api)
+    result = await coordinator._async_update_data()
+    assert set(result) == set(serials)
+    assert api.async_get_serial_numbers.await_count == 0
 
 
 async def test_coordinator_default_interval(hass: HomeAssistant):

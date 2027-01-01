@@ -15,7 +15,7 @@ from pyrenac import PyRenac
 _LOGGER = logging.getLogger(__name__)
 
 
-class RenacCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+class RenacCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
     """Data update coordinator for Renac."""
 
     def __init__(
@@ -39,7 +39,12 @@ class RenacCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self.api = api
 
-    async def _async_update_data(self) -> dict[str, Any]:
-        """Fetch data from API endpoint."""
+    async def _async_update_data(self) -> dict[str, dict[str, Any]]:
+        """Fetch data for every inverter serial number reported by the API."""
         async with asyncio.timeout(60):
-            return await self.api.async_fetch_all("im")
+            inverters = await self.api.async_get_inverters()
+            serials = list(inverters) if inverters else [self.api.getSerial()]
+            return {
+                serial: await self.api.async_fetch_all("im", sn=serial)
+                for serial in serials
+            }

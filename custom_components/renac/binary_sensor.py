@@ -72,9 +72,10 @@ class RenacBinarySensor(RenacEntity, BinarySensorEntity):
         description: RenacBinarySensorEntityDescription,
         api: PyRenac,
         coordinator: RenacCoordinator,
+        serial: str,
     ) -> None:
         """Initialize class."""
-        super().__init__(description.key, api, coordinator)
+        super().__init__(description.key, api, coordinator, serial)
         _LOGGER.info("Creating Binary Sensor %s", description.key)
         self.entity_description = description
         self.internal_key = description.internal_key
@@ -82,7 +83,7 @@ class RenacBinarySensor(RenacEntity, BinarySensorEntity):
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
-        all_data = self.coordinator.data
+        all_data = (self.coordinator.data or {}).get(self.serial)
         value = self.api.fetch_field_value(all_data, self.internal_key)
         self._attr_is_on = bool(value) if value is not None else None
         self.async_write_ha_state()
@@ -96,11 +97,12 @@ async def async_setup_entry(
     """Set up the Renac binary sensor platform (hybrid inverters only)."""
     data: RenacData = hass.data[DOMAIN][config_entry.entry_id]
 
-    if data.api.getType(data.coordinator.data) != InverterType.HYBRID:
-        return
-
-    entities = [
-        RenacBinarySensor(description, data.api, data.coordinator)
-        for description in HYBRID_BINARY_SENSORS
-    ]
+    entities = []
+    for serial, inverter_data in (data.coordinator.data or {}).items():
+        if data.api.getType(inverter_data) != InverterType.HYBRID:
+            continue
+        entities.extend(
+            RenacBinarySensor(description, data.api, data.coordinator, serial)
+            for description in HYBRID_BINARY_SENSORS
+        )
     async_add_entities(entities, update_before_add=True)

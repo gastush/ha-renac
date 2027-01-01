@@ -21,7 +21,7 @@ def test_entity_device_info(hass: HomeAssistant):
     """Entity device info is built from inverter metadata."""
     api = make_api()
     coordinator = MagicMock(spec=RenacCoordinator)
-    entity = RenacEntity("sensorKey", api, coordinator)
+    entity = RenacEntity("sensorKey", api, coordinator, "INV123")
     info = entity.device_info
     assert info["manufacturer"] == "Renac"
     assert info["model"] == "R3-8K-DT"

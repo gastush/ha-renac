@@ -52,22 +52,29 @@ def run_coroutine_sync(coroutine: Coroutine[Any, Any, T], timeout: float = 30) -
 class RenacEntity(CoordinatorEntity[RenacCoordinator]):
     """Renac entity."""
 
-    def __init__(self, name: str, api: PyRenac, coordinator: RenacCoordinator) -> None:
+    def __init__(
+        self,
+        name: str,
+        api: PyRenac,
+        coordinator: RenacCoordinator,
+        serial: str,
+    ) -> None:
         """Initialize the Renac entity."""
         super().__init__(coordinator)
+        self.serial = serial
         data: RenacInverterData
 
-        data = run_coroutine_sync(api.async_get_inverter_data())
+        data = run_coroutine_sync(api.async_get_inverter_data(serial))
 
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, api.getSerial())},
+            identifiers={(DOMAIN, self.serial)},
             manufacturer="Renac",
             model=data.model,
             name=data.name,
             hw_version=data.fwversion,
-            serial_number=api.getSerial(),
+            serial_number=self.serial,
         )
 
         self.api = api
 
-        self._attr_unique_id = api.getSerial() + f"{name}"
+        self._attr_unique_id = self.serial + f"{name}"

@@ -24,8 +24,8 @@ def test_binary_sensor_descriptions():
 
 def _make_sensor(api, description, data):
     coordinator = MagicMock(spec=RenacCoordinator)
-    coordinator.data = data
-    sensor = RenacBinarySensor(description, api, coordinator)
+    coordinator.data = {"INV123": data}
+    sensor = RenacBinarySensor(description, api, coordinator, "INV123")
     sensor.hass = MagicMock()
     sensor.async_write_ha_state = MagicMock()
     return sensor

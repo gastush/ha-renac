@@ -156,6 +156,19 @@ def test_manifest_requirements():
     assert any(req.startswith("pyrenac") for req in manifest["requirements"])
 
 
+def test_manifest_requires_installed_pyrenac_version():
+    """The installed pyrenac is not older than the manifest minimum."""
+    from importlib.metadata import version
+
+    requirement = next(
+        req for req in _manifest()["requirements"] if req.startswith("pyrenac")
+    )
+    assert ">=" in requirement
+    required = tuple(int(part) for part in requirement.split(">=")[1].split("."))
+    installed = tuple(int(part) for part in version("pyrenac").split(".")[:3])
+    assert installed >= required
+
+
 def test_manifest_config_flow_is_bool():
     manifest = _manifest()
     if "config_flow" in manifest:
