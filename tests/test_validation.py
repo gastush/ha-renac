@@ -78,6 +78,12 @@ def test_manifest_is_valid_json_object():
     assert isinstance(manifest, dict)
 
 
+def test_manifest_keys_are_sorted():
+    keys = list(_manifest())
+    assert keys[:2] == ["domain", "name"]
+    assert keys[2:] == sorted(keys[2:])
+
+
 def test_manifest_has_required_keys():
     manifest = _manifest()
     missing = MANIFEST_REQUIRED_KEYS - manifest.keys()
