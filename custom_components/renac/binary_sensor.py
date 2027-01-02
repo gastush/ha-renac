@@ -15,6 +15,7 @@ from homeassistant.components.binary_sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import RenacData
@@ -98,11 +99,15 @@ async def async_setup_entry(
     data: RenacData = hass.data[DOMAIN][config_entry.entry_id]
 
     entities = []
-    for serial, inverter_data in (data.coordinator.data or {}).items():
-        if data.api.getType(inverter_data) != InverterType.HYBRID:
-            continue
-        entities.extend(
-            RenacBinarySensor(description, data.api, data.coordinator, serial)
-            for description in HYBRID_BINARY_SENSORS
-        )
+    try:
+        for serial, inverter_data in (data.coordinator.data or {}).items():
+            if data.api.getType(inverter_data) != InverterType.HYBRID:
+                continue
+            entities.extend(
+                RenacBinarySensor(description, data.api, data.coordinator, serial)
+                for description in HYBRID_BINARY_SENSORS
+            )
+    except ConfigEntryAuthFailed:
+        config_entry.async_start_reauth(hass)
+        raise
     async_add_entities(entities, update_before_add=True)

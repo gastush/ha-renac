@@ -25,6 +25,7 @@ def test_binary_sensor_descriptions():
 def _make_sensor(api, description, data):
     coordinator = MagicMock(spec=RenacCoordinator)
     coordinator.data = {"INV123": data}
+    coordinator.last_update_success = True
     sensor = RenacBinarySensor(description, api, coordinator, "INV123")
     sensor.hass = MagicMock()
     sensor.async_write_ha_state = MagicMock()
@@ -45,6 +46,22 @@ def test_binary_sensor_off(hass: HomeAssistant):
     sensor = _make_sensor(api, description, SAMPLE_IM_DATA)
     sensor._handle_coordinator_update()
     assert sensor.is_on is False
+
+
+def test_binary_sensor_availability(hass: HomeAssistant):
+    from datetime import datetime
+
+    api = make_api()
+    description = HYBRID_BINARY_SENSORS[0]
+    fresh = dict(SAMPLE_IM_DATA, UPLOAD_TIME=datetime.now().isoformat())
+    assert _make_sensor(api, description, fresh).available is True
+    assert _make_sensor(api, description, SAMPLE_IM_DATA).available is False
+    missing = dict(SAMPLE_IM_DATA)
+    missing.pop("UPLOAD_TIME")
+    assert _make_sensor(api, description, missing).available is False
+    assert _make_sensor(
+        api, description, dict(SAMPLE_IM_DATA, UPLOAD_TIME="bad")
+    ).available is False
 
 
 def test_binary_sensor_none(hass: HomeAssistant):

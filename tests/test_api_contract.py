@@ -39,8 +39,8 @@ def _used_api_methods() -> set[str]:
     used = set()
     for path in COMPONENT_DIR.glob("*.py"):
         text = path.read_text(encoding="utf-8")
-        used |= set(re.findall(r"\bapi\.([a-zA-Z_][a-zA-Z0-9_]*)", text))
-        used |= set(re.findall(r"\bapi_client\.([a-zA-Z_][a-zA-Z0-9_]*)", text))
+        used |= set(re.findall(r"\bapi\.([a-zA-Z_][a-zA-Z0-9_]*)\s*\(", text))
+        used |= set(re.findall(r"\bapi_client\.([a-zA-Z_][a-zA-Z0-9_]*)\s*\(", text))
     return used
 
 

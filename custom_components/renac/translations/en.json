@@ -1,7 +1,8 @@
 {
   "config": {
     "abort": {
-      "already_configured": "Device is already configured"
+      "already_configured": "Device is already configured",
+      "reauth_successful": "Re-authentication was successful"
     },
     "error": {
       "cannot_connect": "Failed to connect",
@@ -11,9 +12,15 @@
     "step": {
       "user": {
         "data": {
-          "equipment_serial": "Serial",
           "password": "Password",
           "username": "Username"
+        }
+      },
+      "reauth_confirm": {
+        "description": "Please re-authenticate with your Renac account.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
         }
       }
     }
@@ -163,6 +170,9 @@
       },
       "totalpower": {
         "name": "Total Generated Power"
+      },
+      "lastupload": {
+        "name": "Last Upload"
       }
     },
     "binary_sensor": {

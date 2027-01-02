@@ -19,3 +19,10 @@ sync_recorder:
       example: "2024-04-09"
       selector:
         date:
+    statistic_id:
+      name: statistic_id
+      description: The statistic id that receives the synced data
+      required: true
+      example: "sensor.renac_total"
+      selector:
+        text:

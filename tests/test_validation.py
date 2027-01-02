@@ -301,6 +301,8 @@ def test_services_yaml_matches_schema():
     assert "fields" in service
     fields = service["fields"]
     assert set(fields) == set(SYNC_RECORDER_SCHEMA.schema)
+    assert "statistic_id" in fields
+    assert fields["statistic_id"].get("required") is True
 
 
 def test_services_yaml_fields_have_descriptions():

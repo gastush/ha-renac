@@ -88,6 +88,7 @@ def make_api(inverter_type=InverterType.ONGRID, data=None, serials=None):
 
     api.async_fetch_all = AsyncMock(side_effect=fetch_all)
     api.async_login = AsyncMock(return_value=None)
+    api.token = "token"
     api.async_fetch = AsyncMock(return_value="R3-8K-DT")
     api.async_get_historical_data = AsyncMock(return_value=[])
     api.getType.return_value = inverter_type

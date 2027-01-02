@@ -3,7 +3,7 @@
 from datetime import date
 from unittest.mock import AsyncMock, patch
 
-
+import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
@@ -19,6 +19,26 @@ ENTRY_DATA = {"username": "user@example.com", "password": "secret"}
 
 def _patch_api(api):
     return patch("custom_components.renac.PyRenac", return_value=api)
+
+
+async def test_setup_auth_failure_starts_reauth(hass: HomeAssistant):
+    """An invalid token during setup starts the reauth flow."""
+    api = make_api()
+    api.token = None
+    entry = MockConfigEntry(domain=DOMAIN, data=ENTRY_DATA)
+    entry.add_to_hass(hass)
+
+    with _patch_api(api):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    flows = hass.config_entries.flow.async_progress()
+    assert any(
+        flow["context"]["source"] == "reauth"
+        and flow["context"]["entry_id"] == entry.entry_id
+        for flow in flows
+    )
 
 
 async def test_setup_and_unload_entry(hass: HomeAssistant):
@@ -143,18 +163,29 @@ async def test_sync_recorder_service(hass: HomeAssistant):
         await hass.services.async_call(
             DOMAIN,
             "sync_recorder",
-            {"start": date(2023, 6, 15), "end": date(2023, 6, 15)},
+            {
+                "start": date(2023, 6, 15),
+                "end": date(2023, 6, 15),
+                "statistic_id": "sensor.my_renac_energy",
+            },
             blocking=True,
         )
         import_stats.assert_called_once()
         hass_obj, metadata, stats = import_stats.call_args[0]
-        assert metadata["statistic_id"] == "sensor.inverter_today_s_generated_power"
+        assert metadata["statistic_id"] == "sensor.my_renac_energy"
         assert len(stats) == 2
+        assert all(stat is not None for stat in stats)
+        assert stats[0]["start"].hour == 10
+        assert stats[0]["state"] == 1.0
+        assert stats[0]["sum"] == 1.0
+        assert stats[1]["start"].hour == 11
+        assert stats[1]["state"] == 2.0
+        assert stats[1]["sum"] == 2.0
         api.async_get_historical_data.assert_awaited_once_with(date(2023, 6, 15))
 
 
-async def test_sync_recorder_multiple_days(hass: HomeAssistant):
-    """The service iterates over every day in the range."""
+async def test_sync_recorder_multiple_days_none(hass: HomeAssistant):
+    """None historical data is skipped for every day without crashing."""
     api = make_api()
     api.async_get_historical_data = AsyncMock(return_value=None)
     entry = MockConfigEntry(domain=DOMAIN, data=ENTRY_DATA)
@@ -162,18 +193,113 @@ async def test_sync_recorder_multiple_days(hass: HomeAssistant):
 
     with _patch_api(api), patch(
         "custom_components.renac.async_import_statistics"
-    ):
+    ) as import_stats:
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        try:
-            await hass.services.async_call(
-                DOMAIN,
-                "sync_recorder",
-                {"start": date(2023, 6, 14), "end": date(2023, 6, 15)},
-                blocking=True,
-            )
-        except Exception:
-            # Current code iterates over historical_data without a None check.
-            pass
-        assert api.async_get_historical_data.await_count >= 1
+        await hass.services.async_call(
+            DOMAIN,
+            "sync_recorder",
+            {
+                "start": date(2023, 6, 14),
+                "end": date(2023, 6, 15),
+                "statistic_id": "sensor.my_renac_energy",
+            },
+            blocking=True,
+        )
+        assert api.async_get_historical_data.await_count == 2
+        import_stats.assert_not_called()
+
+
+async def test_sync_recorder_skips_none_day_and_imports_other(hass: HomeAssistant):
+    """A None day is skipped and another day is still imported."""
+    api = make_api()
+    api.async_get_historical_data = AsyncMock(
+        side_effect=[
+            None,
+            [{"TIME": "2023-06-15 10:00:00", "ENERGY": 3.5}],
+        ]
+    )
+    entry = MockConfigEntry(domain=DOMAIN, data=ENTRY_DATA)
+    entry.add_to_hass(hass)
+
+    with _patch_api(api), patch(
+        "custom_components.renac.async_import_statistics"
+    ) as import_stats:
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        await hass.services.async_call(
+            DOMAIN,
+            "sync_recorder",
+            {
+                "start": date(2023, 6, 14),
+                "end": date(2023, 6, 15),
+                "statistic_id": "sensor.my_renac_energy",
+            },
+            blocking=True,
+        )
+        import_stats.assert_called_once()
+        _, metadata, stats = import_stats.call_args[0]
+        assert metadata["statistic_id"] == "sensor.my_renac_energy"
+        assert len(stats) == 1
+        assert stats[0]["state"] == 3.5
+        assert stats[0]["start"].hour == 10
+
+
+async def test_sync_recorder_skips_bad_entries(hass: HomeAssistant):
+    """Bad historical entries are skipped and valid ones imported."""
+    api = make_api()
+    api.async_get_historical_data = AsyncMock(
+        return_value=[
+            {"TIME": "bad-date", "ENERGY": 1.0},
+            {"TIME": "2023-06-15 10:00:00", "ENERGY": "not-a-number"},
+            {"ENERGY": 2.0},
+            {"TIME": "2023-06-15 11:00:00", "ENERGY": 4.0},
+        ]
+    )
+    entry = MockConfigEntry(domain=DOMAIN, data=ENTRY_DATA)
+    entry.add_to_hass(hass)
+
+    with _patch_api(api), patch(
+        "custom_components.renac.async_import_statistics"
+    ) as import_stats:
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        await hass.services.async_call(
+            DOMAIN,
+            "sync_recorder",
+            {
+                "start": date(2023, 6, 15),
+                "end": date(2023, 6, 15),
+                "statistic_id": "sensor.my_renac_energy",
+            },
+            blocking=True,
+        )
+        import_stats.assert_called_once()
+        _, _, stats = import_stats.call_args[0]
+        assert len(stats) == 1
+        assert stats[0]["state"] == 4.0
+        assert stats[0]["start"].hour == 11
+
+
+async def test_sync_recorder_requires_statistic_id(hass: HomeAssistant):
+    """The service rejects calls without statistic_id."""
+    import voluptuous as vol
+
+    api = make_api()
+    entry = MockConfigEntry(domain=DOMAIN, data=ENTRY_DATA)
+    entry.add_to_hass(hass)
+
+    with _patch_api(api):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN,
+            "sync_recorder",
+            {"start": date(2023, 6, 15), "end": date(2023, 6, 15)},
+            blocking=True,
+        )

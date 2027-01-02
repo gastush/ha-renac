@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 
 from custom_components.renac.coordinator import RenacCoordinator
 
@@ -73,4 +74,35 @@ async def test_coordinator_propagates_errors(hass: HomeAssistant):
     api.async_fetch_all = AsyncMock(side_effect=RuntimeError("API down"))
     coordinator = RenacCoordinator("Renac", hass, api)
     with pytest.raises(RuntimeError, match="API down"):
+        await coordinator._async_update_data()
+
+
+async def test_coordinator_raises_auth_failed_without_token(hass: HomeAssistant):
+    """A missing token starts reauthentication."""
+    api = make_api()
+    api.token = None
+    coordinator = RenacCoordinator("Renac", hass, api)
+    with pytest.raises(ConfigEntryAuthFailed):
+        await coordinator._async_update_data()
+
+
+async def test_coordinator_raises_auth_failed_on_401(hass: HomeAssistant):
+    """An unauthorized response starts reauthentication."""
+    api = make_api()
+    api.async_fetch_all = AsyncMock(
+        side_effect=RuntimeError("Failed to read sensor 401")
+    )
+    coordinator = RenacCoordinator("Renac", hass, api)
+    with pytest.raises(ConfigEntryAuthFailed):
+        await coordinator._async_update_data()
+
+
+async def test_coordinator_raises_auth_failed_on_403(hass: HomeAssistant):
+    """A forbidden response starts reauthentication."""
+    api = make_api()
+    api.async_get_inverters = AsyncMock(
+        side_effect=RuntimeError("Failed to read sensor 403")
+    )
+    coordinator = RenacCoordinator("Renac", hass, api)
+    with pytest.raises(ConfigEntryAuthFailed):
         await coordinator._async_update_data()

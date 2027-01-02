@@ -40,6 +40,7 @@ SYNC_RECORDER_SCHEMA = vol.Schema(
     {
         vol.Required("start"): cv.date,
         vol.Required("end"): cv.date,
+        vol.Required("statistic_id"): cv.entity_id,
     }
 )
 
@@ -63,63 +64,79 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     async def sync_recorder(call: ServiceCall) -> None:
-        """Search in the date range and return the matching items."""
-
+        """Import hourly statistics for the given date range."""
+        statistic_id = call.data["statistic_id"]
         _LOGGER.info(
-            "Sync Recorder %s from : %s to : %s",
+            "Sync Recorder %s from : %s to : %s into %s",
             api.getSerial(),
             str(call.data["start"]),
             str(call.data["end"]),
+            statistic_id,
         )
 
         def daterange(start_date, end_date):
             for n in range(int((end_date - start_date).days + 1)):
                 yield start_date + timedelta(n)
 
-        stats = []
         metadata = StatisticMetaData(
             has_mean=False,
             has_sum=True,
             name=None,
             source="recorder",
-            statistic_id="sensor.inverter_today_s_generated_power",
+            statistic_id=statistic_id,
             unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         )
         date_format = "%Y-%m-%d %H:%M:%S"
 
-        stat = None
-        current_sum = float(0)
-        last_state = float(0)
+        stats = []
+        current_sum = 0.0
+        last_state = 0.0
+        last_hour = None
         for single_date in daterange(call.data["start"], call.data["end"]):
             historical_data = await api.async_get_historical_data(single_date)
-            if historical_data is not None:
-                _LOGGER.info(
-                    "Got %d historical data for day %s",
-                    len(historical_data),
-                    single_date,
+            if not historical_data:
+                _LOGGER.info("No historical data for day %s", single_date)
+                continue
+            _LOGGER.info(
+                "Got %d historical data for day %s",
+                len(historical_data),
+                single_date,
+            )
+
+            # The Long-term stats are only allowed per hour.
+            hourly = {}
+            for data in historical_data:
+                try:
+                    aware_datetime = datetime.strptime(
+                        data["TIME"], date_format
+                    ).replace(tzinfo=datetime.now().astimezone().tzinfo)
+                    energy = float(data["ENERGY"])
+                except (KeyError, TypeError, ValueError):
+                    _LOGGER.warning("Skipping invalid historical entry: %s", data)
+                    continue
+                hour = aware_datetime.replace(minute=0, second=0, microsecond=0)
+                hourly[hour] = (aware_datetime, energy)
+
+            for hour, (aware_datetime, energy) in hourly.items():
+                if last_hour is not None and hour.date() != last_hour.date():
+                    current_sum += last_state
+                last_state = energy
+                last_hour = hour
+                stats.append(
+                    StatisticData(
+                        start=hour,
+                        last_reset=aware_datetime.replace(
+                            hour=0, minute=0, second=0, microsecond=0
+                        ),
+                        sum=current_sum + energy,
+                        state=energy,
+                    )
                 )
 
-            # The Long-term stats are only allowed per hour
-            for data in historical_data:
-                aware_datetime = datetime.strptime(data["TIME"], date_format).replace(
-                    tzinfo=datetime.now().astimezone().tzinfo
-                )
-                if stat is not None:
-                    if aware_datetime.hour != stat["start"].hour:
-                        stats.append(stat)
-                    if aware_datetime.day != stat["start"].day:
-                        current_sum += last_state
-                last_state = float(data["ENERGY"])
-                stat = StatisticData(
-                    start=aware_datetime.replace(minute=0, second=0, microsecond=0),
-                    last_reset=aware_datetime.replace(
-                        hour=0, minute=0, second=0, microsecond=0
-                    ),
-                    sum=current_sum + float(data["ENERGY"]),
-                    state=float(data["ENERGY"]),
-                )
-            stats.append(stat)  # add the last one
-        if valid_entity_id("sensor.inverter_today_s_generated_power"):
+        if not stats:
+            _LOGGER.info("No statistics to import")
+            return
+        if valid_entity_id(statistic_id):
             _LOGGER.info("Importing %d stats", len(stats))
             async_import_statistics(hass, metadata, stats)
 

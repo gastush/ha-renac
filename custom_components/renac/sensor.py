@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import logging
 
+
 from pyrenac import InverterType, PyRenac
 
 from homeassistant.components.sensor import (
@@ -25,12 +26,13 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import RenacData
 from .const import DOMAIN
 from .coordinator import RenacCoordinator
-from .entity import RenacEntity
+from .entity import RenacEntity, parse_upload_time
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -224,6 +226,15 @@ ONGRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfFrequency.HERTZ,
         daily_reset=False,
+    ),
+    RenacSensorEntityDescription(
+        internal_key="UPLOAD_TIME",
+        key="LastUpload",
+        translation_key="lastupload",
+        raw_format=True,
+        device_class=SensorDeviceClass.TIMESTAMP,
+        daily_reset=False,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
 )
 
@@ -527,6 +538,15 @@ HYBRID_SENSORS: tuple[RenacSensorEntityDescription, ...] = (
         daily_reset=False,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
+    RenacSensorEntityDescription(
+        internal_key="UPLOAD_TIME",
+        key="LastUpload",
+        translation_key="lastupload",
+        raw_format=True,
+        device_class=SensorDeviceClass.TIMESTAMP,
+        daily_reset=False,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
 )
 
 
@@ -556,17 +576,21 @@ class RenacSensor(RenacEntity, SensorEntity):
         """Handle updated data from the coordinator."""
         all_data = (self.coordinator.data or {}).get(self.serial)
 
+        last_upload = parse_upload_time(
+            self.api.fetch_field_value(all_data, "UPLOAD_TIME")
+        )
         if self.daily_reset:
-            last_upload = self.api.fetch_field_value(all_data, "UPLOAD_TIME")
             # Only consider the update if it was uploaded on the same day.
-            if datetime.fromisoformat(last_upload) >= datetime.now().replace(
+            if last_upload is not None and last_upload >= datetime.now().replace(
                 hour=0, minute=0, second=0, microsecond=0
             ):
                 value = self.api.fetch_field_value(all_data, self.internal_key)
                 self._attr_native_value = value
-                self._attr_last_reset = datetime.fromisoformat(last_upload).replace(
+                self._attr_last_reset = last_upload.replace(
                     hour=0, minute=0, second=0, microsecond=0
                 )
+        elif self.entity_description.device_class == SensorDeviceClass.TIMESTAMP:
+            self._attr_native_value = last_upload
         else:
             value = self.api.fetch_field_value(all_data, self.internal_key)
             self._attr_native_value = value
@@ -585,16 +609,20 @@ async def async_setup_entry(
     data: RenacData = hass.data[DOMAIN][config_entry.entry_id]
 
     entities = []
-    for serial, inverter_data in (data.coordinator.data or {}).items():
-        if data.api.getType(inverter_data) == InverterType.ONGRID:
-            _LOGGER.info("On Grid inverter entries for %s", serial)
-            descriptions = ONGRID_SENSORS
-        else:
-            _LOGGER.info("Hybrid inverter entries for %s", serial)
-            descriptions = HYBRID_SENSORS
-        entities.extend(
-            RenacSensor(description, data.api, data.coordinator, serial)
-            for description in descriptions
-        )
+    try:
+        for serial, inverter_data in (data.coordinator.data or {}).items():
+            if data.api.getType(inverter_data) == InverterType.ONGRID:
+                _LOGGER.info("On Grid inverter entries for %s", serial)
+                descriptions = ONGRID_SENSORS
+            else:
+                _LOGGER.info("Hybrid inverter entries for %s", serial)
+                descriptions = HYBRID_SENSORS
+            entities.extend(
+                RenacSensor(description, data.api, data.coordinator, serial)
+                for description in descriptions
+            )
+    except ConfigEntryAuthFailed:
+        config_entry.async_start_reauth(hass)
+        raise
 
     async_add_entities(entities, update_before_add=True)
